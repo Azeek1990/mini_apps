@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Текст 1</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, Arial, sans-serif;
+            background: #1a1a2e;
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        .container {
+            background: #16213e;
+            padding: 30px 25px;
+            border-radius: 20px;
+            max-width: 700px;
+            width: 100%;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+        h1 {
+            font-size: 24px;
+            color: #00d4ff;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .text-block {
+            background: #0f3460;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 15px 0 20px 0;
+            max-height: 500px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-size: 16px;
+            line-height: 1.8;
+            color: #e0e0e0;
+            border: 1px solid #1a4a7a;
+        }
+        .text-block::-webkit-scrollbar { width: 6px; }
+        .text-block::-webkit-scrollbar-track { background: #0f3460; border-radius: 10px; }
+        .text-block::-webkit-scrollbar-thumb { background: #00d4ff; border-radius: 10px; }
+        .copy-btn {
+            background: #00d4ff;
+            color: #1a1a2e;
+            border: none;
+            padding: 16px 30px;
+            border-radius: 12px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.3s;
+        }
+        .copy-btn:hover { background: #00b8d4; transform: scale(1.01); }
+        .copy-btn:active { transform: scale(0.97); }
+        .copy-btn.copied { background: #00c853; }
+        .status { text-align: center; margin-top: 12px; font-size: 14px; color: #aaa; min-height: 24px; }
+        .status.success { color: #00c853; }
+        .status.error { color: #ff5252; }
+        .telegram-badge { margin-top: 20px; font-size: 11px; color: #444; text-align: center; border-top: 1px solid #222; padding-top: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📝 ПЕРВЫЙ ТЕКСТ</h1>
+    
+    <div class="text-block" id="textToCopy">
+👋 Это ПЕРВЫЙ текст в Mini App.
+
+Здесь может быть что угодно:
+- Инструкция
+- Промт
+- Сценарий
+- Статья
+- Любая информация
+
+Ты можешь изменить этот текст в файле app1.html.
+
+Нажми кнопку "Скопировать", чтобы скопировать всё!
+    </div>
+    
+    <button class="copy-btn" id="copyBtn">📋 Скопировать текст</button>
+    <div class="status" id="status"></div>
+    <div class="telegram-badge">⚡ Telegram Mini App</div>
+</div>
+
+<script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+    
+    const textBlock = document.getElementById('textToCopy');
+    const copyBtn = document.getElementById('copyBtn');
+    const status = document.getElementById('status');
+    
+    function copyText() {
+        const text = textBlock.textContent;
+        
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text)
+                .then(() => showSuccess('✅ Скопировано!'))
+                .catch(() => fallbackCopy(text));
+        } else {
+            fallbackCopy(text);
+        }
+    }
+    
+    function fallbackCopy(text) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+            document.execCommand('copy');
+            showSuccess('✅ Скопировано!');
+        } catch (err) {
+            showError('❌ Ошибка копирования');
+        }
+        document.body.removeChild(textarea);
+    }
+    
+    function showSuccess(msg) {
+        status.textContent = msg;
+        status.className = 'status success';
+        copyBtn.classList.add('copied');
+        copyBtn.innerHTML = '✅ Скопировано!';
+        setTimeout(() => {
+            copyBtn.classList.remove('copied');
+            copyBtn.innerHTML = '📋 Скопировать текст';
+        }, 2000);
+    }
+    
+    function showError(msg) {
+        status.textContent = msg;
+        status.className = 'status error';
+        setTimeout(() => {
+            status.textContent = '';
+            status.className = 'status';
+        }, 3000);
+    }
+    
+    copyBtn.addEventListener('click', copyText);
+</script>
+
+</body>
+</html>
